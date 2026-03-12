@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitive Intelligence Report</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#3c4b55;--accent:#cf5736;--bg:#f0f4f7;--white:#ffffff;--light:#e2e8ed;--mid:#8a9baa;--dark:#2a363d;--accentLight:rgba(207,87,54,0.1);--accentMid:rgba(207,87,54,0.25);--font:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{font-family:var(--font);background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+.nav-label{font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--font);font-weight:700;color:var(--primary);line-height:1.15;margin:0}
+p{font-family:var(--font);font-weight:400;color:var(--primary);font-size:14px;line-height:1.65;margin:0}
+
+nav{background:var(--primary);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:44px;flex-shrink:0}
+nav .tabs{display:flex;gap:2px}
+nav .tab{font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:none;cursor:pointer;padding:8px 12px;background:transparent;color:var(--mid);border-radius:4px;transition:all 0.2s}
+nav .tab.active{background:rgba(255,255,255,0.12);color:var(--white)}
+nav .counter{font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--mid)}
+
+.stage{flex:1;display:flex;justify-content:center;align-items:stretch;padding:20px;overflow:hidden}
+.slide-frame{background:var(--white);border-radius:14px;width:100%;max-width:960px;box-shadow:0 4px 24px rgba(0,0,0,0.08);overflow:hidden;transition:opacity 0.15s ease,transform 0.15s ease;position:relative}
+.slide-frame.animating{opacity:0;transform:translateY(8px)}
+
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 0 14px;flex-shrink:0}
+.btn{font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:8px 20px;border-radius:6px;cursor:pointer;transition:all 0.2s}
+.btn-prev{border:1px solid var(--primary);background:transparent;color:var(--primary)}
+.btn-prev:disabled{border-color:var(--light);color:var(--light);cursor:default}
+.btn-next{border:none;background:var(--accent);color:var(--white)}
+.btn-next:disabled{background:var(--light);cursor:default}
+.dots{display:flex;gap:6px}
+.dot{height:8px;border-radius:4px;background:var(--light);transition:all 0.3s;cursor:pointer;width:8px}
+.dot.active{width:20px;background:var(--accent)}
+
+.slide{padding:28px 36px;height:100%;overflow:auto}
+.slide-center{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;text-align:center;padding:40px}
+.tag{font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.tag-sm{font-size:10px}
+.divider{width:60px;height:3px;background:var(--accent);border-radius:2px;margin:24px auto}
+
+.stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.stat-card{background:var(--white);border-radius:10px;padding:20px 18px;flex:1;min-width:140;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.stat-val{font-size:32px;font-weight:700;color:var(--accent);line-height:1}
+.stat-label{font-size:13px;font-weight:700;color:var(--primary);margin-top:6px}
+.stat-sub{font-size:11px;color:var(--mid);margin-top:2px}
+
+.card{background:var(--white);border-radius:10px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.card-lg{padding:20px}
+
+.pill{font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:20px;display:inline-block;margin-right:6px;margin-bottom:4px}
+.pill-active{background:var(--accent);color:var(--white)}
+.pill-inactive{background:var(--light);color:var(--mid)}
+
+.severity{font-family:var(--font);font-size:8px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:2px 8px;border-radius:10px}
+.sev-critical{background:#fef2f2;color:#b91c1c;border:1px solid rgba(185,28,28,0.12)}
+.sev-severe{background:var(--accentLight);color:var(--accent);border:1px solid rgba(207,87,54,0.12)}
+.sev-high{background:#fffbeb;color:#d97706;border:1px solid rgba(217,119,6,0.12)}
+.sev-moderate{background:var(--bg);color:var(--mid);border:1px solid rgba(138,155,170,0.12)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+
+.comp-card{background:var(--white);border-radius:10px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,0.06);border-left:4px solid var(--mid)}
+.quote-block{background:var(--bg);border-radius:6px;padding:8px 10px;margin-bottom:6px;border-left:3px solid var(--accentMid)}
+.quote-block:last-child{margin-bottom:0}
+.quote-text{font-size:11px;font-style:italic;line-height:1.5;color:var(--dark)}
+.quote-meta{display:flex;justify-content:space-between;margin-top:4px;font-size:8px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase}
+
+.impact-bar-wrap{margin-bottom:6px}
+.impact-bar-head{display:flex;justify-content:space-between;margin-bottom:3px}
+.impact-bar-track{height:8px;background:var(--light);border-radius:4px;overflow:hidden}
+.impact-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#e8875e);border-radius:4px;transition:width 0.8s ease}
+
+.msg-btn{border:1px solid var(--light);cursor:pointer;text-align:left;padding:8px 12px;border-radius:8px;background:transparent;transition:all 0.2s;display:flex;align-items:center;gap:6px;font-family:var(--font)}
+.msg-btn.active{border:2px solid var(--accent);background:var(--white);box-shadow:0 2px 8px rgba(207,87,54,0.12)}
+.msg-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+
+.copy-card{background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.copy-card:last-child{margin-bottom:0}
+
+.funnel-row{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.funnel-bar{border-radius:8px;padding:14px 16px;color:var(--white)}
+
+.back-btn{border:none;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;margin-bottom:12px}
+.back-btn span:first-child{font-size:16px;color:var(--accent)}
+
+.platform-tag{font-family:var(--font);font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:3px 10px;border-radius:12px;background:var(--white);color:var(--primary);border:1px solid var(--light);display:inline-block;margin:0 4px 4px 0}
+
+.pain-item{display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;padding:5px 8px;border-radius:6px;margin-left:-8px;transition:background 0.15s}
+.pain-item:hover{background:var(--bg)}
+
+.check-item{background:var(--white);border-radius:8px;padding:10px 16px;box-shadow:0 1px 4px rgba(0,0,0,0.06);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+
+svg text{font-family:var(--font)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="tabs" id="navTabs"></div>
+  <div class="counter" id="navCounter"></div>
+</nav>
+
+<div class="stage">
+  <div class="slide-frame" id="slideFrame">
+    <div id="slideContent"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-prev" id="prevBtn" onclick="goSlide('prev')">← Previous</button>
+  <div class="dots" id="dotsWrap"></div>
+  <button class="btn btn-next" id="nextBtn" onclick="goSlide('next')">Next →</button>
+</div>
+
+<script>
+const C={primary:"#3c4b55",accent:"#cf5736",bg:"#f0f4f7",white:"#ffffff",light:"#e2e8ed",mid:"#8a9baa",dark:"#2a363d",accentLight:"rgba(207,87,54,0.1)",accentMid:"rgba(207,87,54,0.25)"};
+
+const slideLabels=["Cover","Summary","Competitors","Pain Points","Messaging","Funnel","Roadmap","Close"];
+let cur=0, painSelected=null, msgSel=0;
+
+const competitors=[
+  {name:"CruCon",tp:3.4,tp1pct:68,google:2.1,bbb:"B-",key:"Service collapse",color:"#cf5736"},
+  {name:"VacationsToGo",tp:2.7,tp1pct:56,google:2.3,bbb:"A+",key:"Price deception",color:"#e8875e"},
+  {name:"Cruises.com",tp:4.0,tp1pct:13,google:2.0,bbb:"A+",key:"False advertising",color:"#3c4b55"},
+  {name:"CruisesOnly",tp:2.8,tp1pct:48,google:1.8,bbb:"NR",key:"Broad failure",color:"#8a9baa"}
+];
+
+const painData=[
+  {pain:"Agent ghosting",count:200,pct:78},
+  {pain:"Vanishing perks",count:145,pct:62},
+  {pain:"Bait & switch pricing",count:138,pct:58},
+  {pain:"Hidden fees",count:130,pct:55},
+  {pain:"Blame-shifting",count:118,pct:48},
+  {pain:"Refund delays",count:105,pct:42},
+  {pain:"Booking errors",count:95,pct:38},
+  {pain:"Missing documents",count:72,pct:30}
+];
+
+const radarData=[
+  {axis:"Responsiveness",CruCon:12,VTG:30,CruisesCom:45,CruisesOnly:20},
+  {axis:"Price integrity",CruCon:55,VTG:18,CruisesCom:22,CruisesOnly:25},
+  {axis:"Perk delivery",CruCon:20,VTG:35,CruisesCom:30,CruisesOnly:18},
+  {axis:"Refund speed",CruCon:30,VTG:15,CruisesCom:40,CruisesOnly:28},
+  {axis:"Crisis support",CruCon:10,VTG:25,CruisesCom:35,CruisesOnly:15},
+  {axis:"Transparency",CruCon:35,VTG:20,CruisesCom:25,CruisesOnly:22}
+];
+
+const msgOps=[
+  {id:1,tier:1,title:"We Don\u2019t Disappear After You Book",weakness:"Agent ghosting post-payment",impact:95,channels:["Paid Search","Social","Email","Direct Mail"],topPlay:"Split-screen social content + agent-branded direct mail with real phone numbers"},
+  {id:2,tier:1,title:"The Price You See Is the Price You Pay",weakness:"Bait-and-switch pricing & hidden fees",impact:90,channels:["Paid Search","Social","Email","Direct Mail"],topPlay:"Side-by-side price transparency at every touchpoint; \u2018Verified Deals\u2019 email series"},
+  {id:3,tier:1,title:"Every Perk Confirmed in Writing",weakness:"Vanishing OBC, drink packages, excursions",impact:88,channels:["Paid Search","Social","Email","Direct Mail"],topPlay:"Written perk confirmation becomes a marketing asset previewed across channels"},
+  {id:4,tier:1,title:"We Work With the Cruise Line \u2014 Not Against Them",weakness:"Agency\u2013cruise line blame loop",impact:82,channels:["Paid Search","Social","Email"],topPlay:"Crisis resolution case studies; \u2018How We Work\u2019 explainer videos"},
+  {id:5,tier:2,title:"Cancel Without the Punishment",weakness:"Punitive, undisclosed cancellation fees",impact:75,channels:["Paid Search","Email","Direct Mail"],topPlay:"Plain-language cancellation policy as a conversion driver"},
+  {id:6,tier:2,title:"Real Savings \u2014 Not Fake Discounts",weakness:"Phantom discount advertising",impact:72,channels:["Paid Search","Social","Email"],topPlay:"\u2018Discount Math\u2019 social content; verified price comparisons"},
+  {id:7,tier:2,title:"Your Agent Stays Your Agent",weakness:"Agent turnover with zero handoff",impact:68,channels:["Social","Email","Direct Mail"],topPlay:"Agent-branded lifecycle communications; \u2018Meet the Team\u2019 content"},
+  {id:8,tier:2,title:"We Keep You Informed \u2014 Proactively",weakness:"Missed deadlines, missing documents",impact:65,channels:["Email","Direct Mail"],topPlay:"Automated lifecycle comms sequence becomes both product and differentiator"}
+];
+
+const funnelStages=[
+  {stage:"Awareness",width:100,desc:"Consumer education, competitor pain point content, brand + competitor keyword capture"},
+  {stage:"Consideration",width:78,desc:"Testimonials, case studies, service comparisons, retargeting engaged audiences"},
+  {stage:"Conversion",width:56,desc:"Named agents, written confirmations, price guarantees, risk reversal"},
+  {stage:"Retention",width:38,desc:"Lifecycle comms, agent-branded touchpoints, UGC campaigns, referral programs"}
+];
+
+const msgDetail=[
+  {insight:"78% of all 1-star reviews describe agents who were attentive during the sale then vanished after payment. Customers report 3\u20135 day response times, unreturned voicemails for weeks, and being stranded mid-crisis with no one to call. CruCon\u2019s collapse is most severe \u2014 long-term customers describe a company that has, for all practical purposes, stopped communicating entirely.",strategy:"Position every touchpoint around the promise of continuity. The agent relationship doesn\u2019t end at checkout \u2014 it intensifies. Make the named, reachable agent the product itself, not the discount.",copy:[{channel:"Paid Search",text:"Your Cruise Agent \u2014 Before, During & After You Sail. Talk to a Real Person Today."},{channel:"Social Hook",text:"What happens after you book a cruise with most agencies? Nothing. No calls. No emails. No answers. Here\u2019s what happens when you book with us."},{channel:"Email Subject",text:"Your agent [Name] is standing by \u2014 here\u2019s her direct number"},{channel:"Direct Mail",text:"This is [Name], your dedicated cruise agent. Same person from first call to final night. Here\u2019s my direct line."}]},
+  {insight:"Customers across all four competitors report prices that increase at checkout through \u201cexpired\u201d promotions, reclassified fees, or rooms that vanish mid-booking. One Cruises.com customer watched a price jump from $1,419 to $1,799 between clicks. CruisesOnly reviewers describe 2-hour phone calls where prices climb in real time. VacationsToGo advertises savings of up to 88% calculated against prices that never existed.",strategy:"Radical transparency becomes the brand. Show the cruise line\u2019s price, show your price, and let the real numbers speak. Volunteer the fee structure before anyone asks. Make the quote itself a trust artifact.",copy:[{channel:"Paid Search",text:"The Price You See Is the Price You Pay. $0 Processing Fees. $0 Surprise Charges."},{channel:"Social Hook",text:"When an agency says you\u2019re saving 88%... saving compared to what? Here\u2019s how to tell if a cruise deal is real in 30 seconds."},{channel:"Email Subject",text:"Your quote for [Cruise]: $X,XXX all-in \u2014 here\u2019s the line-by-line breakdown"},{channel:"Direct Mail",text:"No processing fees. No checkout surprises. No phantom discounts. Just the real price, in writing."}]},
+  {insight:"Promised onboard credits, drink packages, and excursion credits vanish after booking at an alarming rate. CruisesOnly customers report loyalty bonuses removed without notice. CruCon reviewers describe OBC that appears under the cruise line\u2019s name \u2014 CruCon then denies responsibility. Cruises.com issues post-cruise gift cards \u201c4\u20136 weeks later,\u201d banking on customers forgetting.",strategy:"Create a written Perk Confirmation document that itemizes every promised benefit before the customer pays. This artifact becomes both an operational tool and a marketing asset \u2014 something you can preview in ads, attach to emails, and print in mailers.",copy:[{channel:"Paid Search",text:"Every Perk Guaranteed in Writing \u2014 OBC, Drink Packages, Excursions & More. Book With Confidence."},{channel:"Social Hook",text:"\u201cThey promised me $700 in onboard credit. When I boarded? Nothing.\u201d \u2014 an actual 1-star review. Here\u2019s why we put every perk in writing before you pay."},{channel:"Email Subject",text:"Your $500 OBC + free drink package \u2014 confirmed in writing. See the document."},{channel:"Direct Mail",text:"[Enclosed: Your Perk Confirmation] Every benefit listed, verified, and guaranteed before you pay a penny."}]},
+  {insight:"When something goes wrong, customers are caught in a blame loop: the agency says \u201ccall the cruise line,\u201d the cruise line says \u201cwe can only speak to your agency.\u201d A CruCon customer who suffered a stroke was bounced between three companies. A VTG customer stranded with illness on a ship was ghosted entirely. The structural middleman problem is the #1 reason forum users recommend booking direct.",strategy:"Reframe the agency relationship as additive, not obstructive. Show that your agents have direct escalation contacts at cruise lines and can resolve issues faster than a customer calling alone. Crisis resolution case studies are the strongest proof point.",copy:[{channel:"Paid Search",text:"We Work Alongside Your Cruise Line \u2014 Not Between You and Them. Better Perks. Better Support."},{channel:"Social Hook",text:"\u201cThe cruise line said call our agent. Our agent said call the cruise line.\u201d Sound familiar? Here\u2019s how we break the blame game."},{channel:"Email Subject",text:"What happens when something goes wrong on your cruise? (Not what you\u2019d expect)"},{channel:"Direct Mail",text:"Your safety net at sea: direct cruise line partnerships, 24/7 emergency line, and an agent who answers."}]},
+  {insight:"All four competitors impose cancellation fees that customers describe as undisclosed until it\u2019s too late. CruisesOnly and Cruises.com charge $100 non-refundable cancellation fees plus $24.99 processing fees \u2014 even for same-day cancellations. VTG refund processes stretch to 8 months. BBB records show fees are routinely waived when customers escalate \u2014 proving they\u2019re revenue extraction, not policy.",strategy:"Turn cancellation flexibility into a conversion driver. Prospects who aren\u2019t sure about dates will book with the agency that makes it easiest to change their mind. Plain-language policy, displayed prominently, builds trust before the sale.",copy:[{channel:"Paid Search",text:"Book Now, Decide Later. Flexible Cruise Bookings With No Hidden Cancellation Fees."},{channel:"Social Hook",text:"Did you know some agencies charge $100+ to cancel a cruise \u2014 even within 24 hours? And they don\u2019t tell you until after you\u2019ve booked. Our policy fits in one sentence."},{channel:"Email Subject",text:"Not 100% sure about your dates? Here\u2019s exactly what happens if you change your mind."},{channel:"Direct Mail",text:"Our cancellation policy: [one clear sentence]. No fine print. No surprises. No penalties designed to trap you."}]},
+  {insight:"VacationsToGo is the worst offender, advertising dramatic savings percentages against fabricated original prices. Multiple customers confirmed identical pricing when checking cruise line sites directly. CruisesOnly inflates tax/fee line items to make fares look lower. The net effect: customers feel duped and tell everyone in cruise forums to book direct.",strategy:"Show the math. Publish your price alongside the cruise line\u2019s published price and let the real savings speak. A \u201cVerified Deal\u201d framework where every discount is checkable builds credibility that competitors\u2019 inflated percentages destroy.",copy:[{channel:"Paid Search",text:"Real Savings You Can Verify. Compare Our Price to the Cruise Line \u2014 We\u2019ll Show You Both."},{channel:"Social Hook",text:"88% off a cruise? Let\u2019s do the math together. [Screen recording comparing VTG\u2019s \u201cdeal\u201d to the cruise line\u2019s actual price.] Spoiler: they\u2019re the same."},{channel:"Email Subject",text:"This week\u2019s verified deals \u2014 real savings, shown side by side"},{channel:"Direct Mail",text:"Cruise line price: $3,200. Our price: $2,750. Real savings: $450. No inflated comparisons. No fake math."}]},
+  {insight:"Across CruisesOnly and Cruises.com, booking agents leave the company with no transition plan. Customers with active reservations suddenly have no point of contact. At CruCon, agents are assigned but become permanently unreachable. The relationship customers thought they had evaporates overnight.",strategy:"Make agent continuity a visible, branded promise. Introduce the agent before the sale, keep them present through the lifecycle, and make the personal relationship the reason to book again.",copy:[{channel:"Paid Search",text:"Your Dedicated Cruise Agent \u2014 Same Person From First Quote to Final Night on Board."},{channel:"Social Hook",text:"Meet [Name]. She\u2019s been with us for 8 years, she\u2019s sailed 23 cruises, and she\u2019ll be your agent from day one to disembarkation. This is what it should feel like."},{channel:"Email Subject",text:"Meet [Name], your cruise agent \u2014 here\u2019s a bit about her (and her direct line)"},{channel:"Direct Mail",text:"Hi, I\u2019m [Name]. I\u2019ve been a cruise specialist for [X] years. I\u2019ll be your single point of contact \u2014 here\u2019s my card."}]},
+  {insight:"Competitors routinely fail to send payment reminders, resulting in cancelled reservations and lost deposits. Travel documents arrive late or not at all \u2014 customers describe scrambling at the port. VTG agents gave incorrect visa information, causing a customer to be denied boarding and lose $6,573. The basics of pre-cruise communication simply aren\u2019t happening.",strategy:"Build an automated lifecycle communication sequence that IS the differentiator. Payment reminders, document checklists, packing guides, visa alerts, embarkation instructions \u2014 every message competitors forget to send becomes proof of your operational rigor.",copy:[{channel:"Paid Search",text:"We Send the Reminders Other Agencies Forget. Never Lose a Deposit or Miss a Deadline."},{channel:"Social Hook",text:"90 days out: payment reminder. 60 days: document checklist. 30 days: packing guide. 7 days: embarkation details. This is what we send every customer \u2014 automatically."},{channel:"Email Subject",text:"60 days to your cruise \u2014 here\u2019s your complete document checklist from [Agent Name]"},{channel:"Direct Mail",text:"Between now and your sailing, you\u2019ll hear from us 8 times. Here\u2019s exactly when, why, and what we\u2019ll cover."}]}
+];
+
+const painDetail=[
+  {title:"Agent Ghosting Post-Payment",pct:78,tier:1,summary:"The single most common complaint across every competitor and every platform. Agents are responsive and enthusiastic during the sales process, then become unreachable once payment clears. Customers describe unanswered calls for weeks, emails that go into a void, and voicemails that are never returned.",byCompetitor:[{name:"CruCon",severity:"Critical",detail:"68% of Trustpilot reviews are 1-star, nearly all citing this issue. Long-term customers (10\u201315 years) describe a dramatic post-COVID collapse. Response times average 3\u20135 business days when they respond at all.",quotes:[{text:"CruCon used to be responsive but now weeks and months go by without any response to emails or voicemails.",author:"Wayne K.",src:"Google"},{text:"In the last 6-8 months they have, for all practical purposes, disappeared. There is NO response to emails and can\u2019t call them. Even the cruise lines can\u2019t get a hold of them.",author:"Anonymous",src:"Trustpilot"},{text:"Communications must go through your travel agent; they respond after days or not at all. We missed cabin upgrades due to slow response.",author:"Robin H.",src:"Google"}]},{name:"CruisesOnly",severity:"Severe",detail:"42 of 48 PissedConsumer reviews at 1 star. Customers report being on hold 3+ hours daily for multiple days straight. Agents who were constantly in touch during planning become unreachable after problems arise.",quotes:[{text:"When we were in the planning stages, we heard from her constantly. Unfortunately, we missed our cruise after flight delays. I tried to contact her. I left several voicemails with no return call.",author:"Anonymous",src:"PissedConsumer"},{text:"After booking 20 cruises with them, customer service has gone from fair to bad to worst. They won\u2019t even return calls now.",author:"bnkcrone2",src:"Google"},{text:"THREE HOURS a day, for THREE DAYS STRAIGHT on hold trying to reach someone.",author:"Anonymous",src:"PissedConsumer"}]},{name:"VacationsToGo",severity:"High",detail:"BBB complaints describe a terminally ill customer passed between agents with no follow-through. Another customer was stranded at an airport when the agent failed to forward flight information. A customer with illness onboard was completely ghosted.",quotes:[{text:"Left many messages and no call back. They take your money then ignore you.",author:"Phyllis M.",src:"Google"},{text:"You abandoned me, ghosted me instead of stepping up and connecting me to the insurance. You left me stranded and locked in a tiny cabin.",author:"Anonymous",src:"Trustpilot"},{text:"We waited 1.5 hours on the phone. Our booking was wrong and no one would correct it.",author:"Linda N.",src:"Google"}]},{name:"Cruises.com",severity:"High",detail:"Agents leave the company with no handoff, voicemails go unreturned for weeks, and booking confirmations never arrive. Customers describe being transferred endlessly with no resolution.",quotes:[{text:"Our agent left the company in the middle of our booking. No one else would help. We had to cancel.",author:"Danielle",src:"Google"},{text:"Called multiple times about an error on our reservation and were told someone would call back. No one did.",author:"Janine S.",src:"Google"},{text:"Emails bounce back. Customer service is unreachable. We had to contact the cruise line directly.",author:"Margo",src:"Google"}]}],platforms:["Google","Trustpilot","BBB","Consumer Affairs","PissedConsumer","Sitejabber","Cruise Critic","Reddit"]},
+  {title:"Vanishing Perks & Onboard Credits",pct:62,tier:1,summary:"Agencies promise onboard credits, drink packages, excursion credits, and specialty dining to close the sale \u2014 then these perks fail to materialize once the customer boards. The pattern suggests these promises function primarily as closing tools rather than genuine commitments.",byCompetitor:[{name:"Cruises.com",severity:"Critical",detail:"One customer promised $700 OBC received only $300. Another booked three rooms expecting $75 per room in credits \u2014 the cruise line knew nothing about it. The company issues post-cruise gift cards \u20184\u20136 weeks later,\u2019 banking on customers forgetting.",quotes:[{text:"Agent promised we\u2019d get a free shore excursion. After booking we learned the excursion wasn\u2019t available.",author:"Steve C.",src:"Google"},{text:"They offered $200 onboard credit but after booking they claimed it was a mistake. Won\u2019t honor it.",author:"Brian G.",src:"Google"},{text:"Because I didn\u2019t call them and remind them enough \u2014 that\u2019s apparently why my OBC vanished.",author:"Anonymous",src:"Consumer Affairs"}]},{name:"CruisesOnly",severity:"Critical",detail:"A 20-cruise veteran\u2019s shore excursion credits never arrived despite 4 calls and 3 emails. Long-term customers discovered Diamond Loyalty Bonuses ($300) removed without notice after paying ~$475 in cumulative processing fees.",quotes:[{text:"Didn\u2019t receive onboard credits. Found out on the ship. CruisesOnly said \u2018too bad.\u2019",author:"Bruce C.",src:"Google"},{text:"I have called 4 times and sent at least 3 emails about my shore excursion credits and it is impossible to talk to the person who handles this.",author:"Anonymous",src:"PissedConsumer"},{text:"Misleading email advertisements. Offers only apply to certain staterooms.",author:"Steve M.",src:"Google"}]},{name:"CruCon",severity:"Severe",detail:"BBB complaints document OBC promised by CruCon appearing onboard under the cruise line\u2019s label \u2014 CruCon then claims \u2018cooperative marketing\u2019 caused the mislabeling. Customers promised prepaid gratuities found them unpaid.",quotes:[{text:"We were promised $750 onboard credit per person. After paying, the credit mysteriously dropped to $175. Calls and emails went unanswered.",author:"Kevin S.",src:"Google"},{text:"Promised a free beverage package, but it disappeared after payment. No one could explain why. Emails were ignored.",author:"Shelley M.",src:"Google"},{text:"They promised to handle our request but went silent after taking our medical records.",author:"Kimberly H.",src:"Google"}]},{name:"VacationsToGo",severity:"High",detail:"Customers report being told gratuities were included, only to learn a balcony cabin was required. AARP discounts and advertised credits frequently fail to appear. Upgrading rooms forfeits certain benefits without disclosure.",quotes:[{text:"Was told gratuities were paid. Found out we needed a balcony cabin for that. Could have gotten a better deal directly.",author:"Glenn J.",src:"Google"},{text:"They promised AARP discounts and onboard credit but delivered nothing. Very misleading.",author:"Judy B.",src:"Google"},{text:"They didn\u2019t explain gratuities or cruise details. I had to get information from other passengers.",author:"Star J.",src:"Google"}]}],platforms:["Google","Trustpilot","BBB","Consumer Affairs","PissedConsumer","Reddit"]},
+  {title:"Bait-and-Switch Pricing",pct:58,tier:1,summary:"Prices systematically increase between advertisement and checkout through \u2018expired\u2019 promotions, reclassified fees, rooms that suddenly vanish, and fabricated original prices used to inflate savings percentages. This is distinct from hidden fees \u2014 it\u2019s active price manipulation during the booking process itself.",byCompetitor:[{name:"Cruises.com",severity:"Critical",detail:"A customer searching for a Christmas cruise watched the price jump from $1,419 to $1,799 between clicks. A Black Friday \u2018$25 deposit\u2019 sale charged $525 at checkout. One customer found the price $600 higher than booking directly with Royal Caribbean.",quotes:[{text:"Booked during a \u2018buy one, get one half off\u2019 sale. Price jumped $330 at checkout. Feels like bait-and-switch.",author:"Tonya J.",src:"Google"},{text:"Email promos list low prices but when you call the fare is hundreds more. Deceptive.",author:"Lindsey T.",src:"Google"},{text:"Upon clicking to the next step, the price changed from $1,419 to $1,799!",author:"Anonymous",src:"Trustpilot"}]},{name:"CruisesOnly",severity:"Critical",detail:"A Trustpilot reviewer spent 128 minutes on a single call watching the price climb from $1,631 to $2,690 as promotions became \u2018no longer available.\u2019 Tax line items were inflated by $300 above Norwegian\u2019s own site.",quotes:[{text:"Quoted price was $375 less than what they charged. After the cruise, calls to correct were ignored.",author:"Chris W.",src:"Google"},{text:"128 minutes on the phone. Price went from $1,631 to $2,690 as promotions kept \u2018expiring\u2019 during the call.",author:"Anonymous",src:"Trustpilot"},{text:"The online down payment amount was lower than the agent quoted. We were charged $100 more by phone.",author:"William R.",src:"Google"}]},{name:"VacationsToGo",severity:"Severe",detail:"Advertises savings of up to 88% calculated against fabricated original prices. Multiple customers confirmed identical pricing when checking cruise line sites directly. Agents steer callers toward pricier alternatives.",quotes:[{text:"Their advertised deals are false. Cruise listed at 60% off was sold out. The agent pushed another cruise at the same price as the cruise line.",author:"Oscar O.",src:"Google"},{text:"V2G advertised $2,679, say I save 48%, but the exact same cruise on RCCL\u2019s website is the exact same price.",author:"Anonymous",src:"Consumer Affairs"},{text:"Rate increased by $200 when I called to verify a discount. False advertising.",author:"Tonikha B.",src:"Google"}]},{name:"CruCon",severity:"Moderate",detail:"Less prevalent than other competitors, but customers report quoted prices changing after verbal agreements. Price protection promises go unhonored.",quotes:[{text:"They promised price protection and onboard credit but provided neither. I spent hours on the phone with no resolution.",author:"Penny G.",src:"Google"},{text:"After we booked, the final price kept changing. Each time we called, they added new fees.",author:"Dean R.",src:"Google"}]}],platforms:["Google","Trustpilot","Consumer Affairs","PissedConsumer","Cruise Critic","Fodors"]},
+  {title:"Hidden Fees & Punitive Policies",pct:55,tier:1,summary:"All four agencies impose fees that customers consistently describe as undisclosed, unexpected, or punitive. Cancellation fees, processing fees, and service charges appear after booking \u2014 often only discovered when customers try to cancel or modify. BBB records show these fees are routinely waived upon escalation, suggesting they are revenue extraction tools targeting customers who don\u2019t push back.",byCompetitor:[{name:"Cruises.com",severity:"Critical",detail:"$24.99 non-refundable processing fee on every booking plus $100 non-refundable cancellation fee \u2014 even within minutes of booking. These fees are routinely waived as \u2018one-time exceptions\u2019 via BBB escalation.",quotes:[{text:"Charged a $99 booking fee that wasn\u2019t disclosed until after we paid.",author:"Ruth",src:"Google"},{text:"Cancelled within 24 hours but they still charged us a cancellation penalty. Ridiculous.",author:"Casey",src:"Google"},{text:"They push non-refundable rates without telling you. Found out when we tried to change our date.",author:"Naomi",src:"Google"}]},{name:"CruisesOnly",severity:"Critical",detail:"Same $24.99 processing fee and $100 cancellation fee (both owned by World Travel Holdings). One customer paid ~$475 in cumulative processing fees over multiple bookings because of loyalty promises later removed.",quotes:[{text:"Charges $100 for cancelling within 24 hours. Ridiculous.",author:"Dung N.",src:"Google"},{text:"No online cancellation option; $100 cancellation fee and processing fee; no confirmation number.",author:"Ngoc N.",src:"Google"},{text:"Charged booking and cancellation fees on top of everything else. Misleading.",author:"Steve M.",src:"Google"}]},{name:"VacationsToGo",severity:"Severe",detail:"Customers discover they don\u2019t get 100% cash refunds \u2014 only 100% gift certificate minus tax, or 65% back on credit card. Refund processes stretch to 8 months.",quotes:[{text:"They charged us a $100 cancellation fee and a processing fee without telling us. We asked for a supervisor but got the run-around.",author:"Anh-Kiet D.",src:"Google"},{text:"YOU DO NOT GET 100% CASH REFUND FOR CANCELLATIONS! You either get 100% gift certificate minus tax, or 65% back on your credit card.",author:"Anonymous",src:"Trustpilot"},{text:"Accidentally paid a deposit and needed to cancel. Spent 30 minutes on hold only to be told I couldn\u2019t cancel without a fee.",author:"Charles S.",src:"Google"}]},{name:"CruCon",severity:"High",detail:"Per-person cancellation fees that customers say appear nowhere in booking paperwork. Customers describe CruCon withholding port tax refunds as leverage when fees are disputed.",quotes:[{text:"They misrepresented the final payment date and charged us a late fee. Their so-called \u2018protection\u2019 plan is useless.",author:"Matt A.",src:"Google"},{text:"$100 cancellation fee per person on top of our full penalty. Nowhere did our paperwork say this. They held our port tax hostage.",author:"Anonymous",src:"TUG Forums"},{text:"CruCon lost our payment information and then charged us a late fee. They never took responsibility.",author:"Jim H.",src:"Google"}]}],platforms:["Google","Trustpilot","BBB","Consumer Affairs","PissedConsumer","Sitejabber","Reddit"]},
+  {title:"Agency\u2013Cruise Line Blame Loop",pct:48,tier:2,summary:"The structural middleman problem creates a blame-shifting dynamic where cruise lines refuse to discuss bookings made through agencies, directing customers back to their agent \u2014 while agents are unreachable or deflect to cruise line policies. This creates genuinely dangerous situations during emergencies and is the #1 reason forum users recommend booking direct.",byCompetitor:[{name:"CruCon",severity:"Critical",detail:"A customer who suffered a stroke five days before departure was pushed between CruCon, the cruise line, and the airline \u2014 each pointing to the others. Customers describe cruise lines saying \u2018talk to your travel agent\u2019 while CruCon is unreachable.",quotes:[{text:"Because we booked through this agency, Norwegian Cruise Line refused to communicate with us.",author:"Kimberly H.",src:"Google"},{text:"If anything goes wrong, they blame you. They refuse to help with payment errors or missing perks. Book directly with the cruise line.",author:"David",src:"Google"},{text:"The cruise company says talk to your travel agent, but I can\u2019t reach anyone at CruCon!",author:"Anonymous",src:"Trustpilot"}]},{name:"VacationsToGo",severity:"Severe",detail:"BBB responses explicitly deflect responsibility. A customer stranded aboard a ship with illness found VTG completely unresponsive during the crisis.",quotes:[{text:"Cruise cancelled due to COVID and we couldn\u2019t get help. Since we booked through VacationsToGo, the cruise line wouldn\u2019t talk to us.",author:"David M.",src:"Google"},{text:"Booking through VacationsToGo means you can\u2019t make payments or add packages through the cruise line.",author:"Ebiz Guy",src:"Google"},{text:"Onboard credit never materialized. They blamed the cruise line. Both companies blamed each other. We\u2019re done.",author:"Larry",src:"Google"}]},{name:"CruisesOnly",severity:"Severe",detail:"A customer whose room was cancelled because the agency failed to transfer payment to Royal Caribbean on time spent hours being bounced between both companies with no resolution.",quotes:[{text:"Cruise cancelled and the line wouldn\u2019t speak to us because we booked through CruisesOnly. They were no help.",author:"David M.",src:"Google"},{text:"Going back and forth between her supervisor and Royal Caribbean, who at this point had washed their hands clean.",author:"Anonymous",src:"PissedConsumer"},{text:"Dishonest company. They made an error in the charge and promised to fix it then denied responsibility.",author:"Ben",src:"Google"}]},{name:"Cruises.com",severity:"High",detail:"Cruises.com cites cruise line policies as justification for nearly every complaint. The consistent message customers hear: we take your money, but we don\u2019t control what happens next.",quotes:[{text:"Our reservation was accidentally cancelled by Cruises.com. They blamed the cruise line. We lost our cabin.",author:"Pam",src:"Google"},{text:"Agent applied the wrong promotion. We ended up paying full price. They wouldn\u2019t fix it.",author:"Rita",src:"Google"},{text:"Customer service said too bad when our balcony turned into an obstructed view.",author:"Peter W.",src:"Google"}]}],platforms:["Google","Trustpilot","BBB","Consumer Affairs","Cruise Critic","Reddit","Fodors"]},
+  {title:"Refund Delays",pct:42,tier:2,summary:"When refunds are owed \u2014 whether from cancellations, overcharges, or unfulfilled perks \u2014 customers describe wait times ranging from weeks to many months. Deposits are converted to future cruise credits without consent. Promised refund timelines are repeatedly missed. Customers frequently resort to credit card disputes and BBB complaints to recover their money.",byCompetitor:[{name:"VacationsToGo",severity:"Critical",detail:"Refund processes stretching to 8 months documented in BBB records. Cancellation refunds offered as gift certificates instead of cash. Cancellation requests verbally confirmed by agents are never processed.",quotes:[{text:"They took our money, cancelled the trip and did not refund us. They are scammers.",author:"Lion King",src:"Google"},{text:"We made a down payment and expected a reminder. None came; the reservation was cancelled and we had to rebook at a higher price.",author:"Ruth C.",src:"Google"},{text:"They promised we\u2019d get a future cruise credit if we cancelled. We never received it and they stopped responding.",author:"Pamela",src:"Google"}]},{name:"Cruises.com",severity:"Severe",detail:"Deposits converted to \u2018future cruise credit\u2019 without customer consent. Double charges take weeks to refund. Post-cruise credits issued as gift cards weeks later, hoping customers forget.",quotes:[{text:"Our deposit was turned into a \u2018future cruise credit\u2019 without consent when we had to cancel. We lost our money.",author:"Denise M.",src:"Google"},{text:"Charged my card twice for the same cruise. Took weeks to refund. Unacceptable.",author:"Yvonne",src:"Google"},{text:"Our cruise was cancelled and they turned our deposit into credit without notice. We wanted a refund.",author:"Lisa",src:"Google"}]},{name:"CruisesOnly",severity:"Severe",detail:"Promised refunds never arrive, requiring multiple follow-up calls. Lost deposits due to agency errors are not refunded without extensive escalation. Credit card disputes become the only recourse.",quotes:[{text:"Booked a \u2018discount\u2019 cruise and later cancelled. Lost our deposit and paid a $200 fee. No callbacks.",author:"Robyn F.",src:"Google"},{text:"They cancelled one of our connecting rooms for an Alaska cruise and never told us. Spent hours on calls with no resolution.",author:"Jon P.",src:"Google"},{text:"They refused to refund our deposit after the cruise line cancelled. Horrible.",author:"Joanne",src:"Google"}]},{name:"CruCon",severity:"High",detail:"Promised 14-day refund timelines exceeded by 16+ business days. Port tax refunds withheld as leverage when customers dispute cancellation fees.",quotes:[{text:"CruCon charged our credit card twice and refused to refund the duplicate charge. Had to dispute with my bank.",author:"George",src:"Google"},{text:"We paid for trip insurance but when we tried to use it, CruCon said it was the cruise line\u2019s responsibility. Neither would help.",author:"Bethany",src:"Google"},{text:"Customer service was terrible once we paid. The manager was condescending.",author:"D W",src:"Google"}]}],platforms:["Google","Trustpilot","BBB","Consumer Affairs","PissedConsumer"]},
+  {title:"Booking Errors With No Accountability",pct:38,tier:2,summary:"Agents book wrong cabins, wrong dates, wrong cruise ships, and wrong room categories \u2014 then refuse to correct errors without charging additional fees. Customers who catch mistakes immediately are still penalized. The pattern suggests agents are under-trained or incentivized to close quickly rather than accurately.",byCompetitor:[{name:"CruisesOnly",severity:"Critical",detail:"An agent booked an ocean-view window instead of the requested large balcony near deck 12 and didn\u2019t apply credits. A handicap-accessible cabin was unavailable after three calls \u2014 customer moved to interior with no compensation.",quotes:[{text:"Asked for a large balcony cabin near deck 12. Agent booked an ocean-view window and didn\u2019t apply our credit.",author:"Maritza J.",src:"Google"},{text:"After three calls we found out our handicap accessible cabin was unavailable. They moved us to an interior cabin with no compensation.",author:"Scott H.",src:"Google"},{text:"First agent botched the booking and didn\u2019t process things correctly. Second agent spent two hours fixing it.",author:"Glen B.",src:"Google"}]},{name:"Cruises.com",severity:"Severe",detail:"Cabin assignments changed multiple times without consent. Website let customers book cabins that didn\u2019t exist. Names misspelled on reservations incurred fees to correct.",quotes:[{text:"Our cabin assignment changed three times. We were forced to accept a worse cabin. No compensation.",author:"Vanessa",src:"Google"},{text:"The website let us book a cabin that didn\u2019t exist. We were reassigned without notice.",author:"Allison",src:"Google"},{text:"Our names were misspelled on the reservation and they charged a fee to fix it.",author:"Hannah",src:"Google"}]},{name:"VacationsToGo",severity:"High",detail:"One customer booked one cruise but received a completely different one. Guaranteed balcony assignments resulted in cabins that couldn\u2019t accommodate families with small children \u2014 a safety issue.",quotes:[{text:"Booked a guaranteed balcony with small children. We were assigned a cabin that couldn\u2019t fit a crib. Agent was dismissive and offered unsafe options.",author:"Heather H.",src:"Google"},{text:"We booked one cruise but got a completely different one. They won\u2019t answer our calls.",author:"Triple M",src:"Google"},{text:"Our room was given to someone else. We had no reservation when we arrived.",author:"Christine C.",src:"Google"}]},{name:"CruCon",severity:"High",detail:"Customers promised specific cabin locations assigned to lower decks without notification. Obstructed-view cabins delivered instead of guaranteed balconies.",quotes:[{text:"Promised a certain cabin location and then assigned us to a lower deck without notifying us.",author:"Mark W.",src:"Google"},{text:"We were promised a balcony guarantee but got a partial view. They said nothing could be done because we had already sailed.",author:"Beth C.",src:"Google"},{text:"Agent booked us in an obstructed view cabin without telling us. We only found out after boarding.",author:"Oscar M.",src:"Google"}]}],platforms:["Google","Trustpilot","BBB","Consumer Affairs","PissedConsumer"]},
+  {title:"Missing Documents & Travel Info",pct:30,tier:2,summary:"Competitors routinely fail to deliver critical pre-cruise communications: payment reminders, final travel documents, boarding information, visa requirements, and embarkation logistics. The consequences range from scrambling at the port to being denied boarding entirely \u2014 with financial losses reaching thousands of dollars.",byCompetitor:[{name:"VacationsToGo",severity:"Critical",detail:"An agent told a non-US customer no visa was needed for a Canada-routing cruise. Norwegian denied boarding. The customer lost the entire $6,573 fare. Another customer was never told about vaccine requirements.",quotes:[{text:"Booked an NCL cruise through them. They never told us about the vaccine requirement and we were denied boarding. We lost our money.",author:"Theresa S.",src:"Google"},{text:"Our agent never reminded us about final payment and we almost lost our reservation.",author:"Ebiz Guy",src:"Google"},{text:"We never received confirmation or boarding documents. Had to scramble last minute.",author:"Brianna",src:"Google"}]},{name:"CruisesOnly",severity:"Severe",detail:"Booking confirmations never processed or sent. Customers discover on embarkation day that their reservation doesn\u2019t exist. No payment reminders sent \u2014 reservations cancelled and deposits lost.",quotes:[{text:"We never received booking confirmation and discovered it was never processed. Avoid CruisesOnly.",author:"Danielle M.",src:"Google"},{text:"No payment reminder; reservation cancelled; had to rebook at higher price.",author:"Ruth C.",src:"Google"},{text:"Our travel documents were incorrect. We almost missed the cruise.",author:"Lori",src:"Google"}]},{name:"CruCon",severity:"Severe",detail:"Final travel documents not sent, causing near-misses at the port. Payment reminder failures leading to cancelled reservations.",quotes:[{text:"Terrible communication. They never sent our final travel documents. We almost missed our cruise.",author:"Karen B.",src:"Google"},{text:"After paying we couldn\u2019t get any answers about our booking. They would not even confirm our cabin.",author:"Denise",src:"Google"},{text:"They promised to send an email about our cruise package. Despite repeated requests, we never received it.",author:"Matthew W.",src:"Google"}]},{name:"Cruises.com",severity:"High",detail:"Invoices promised but never sent. Confirmation numbers not provided. Required COVID testing information not communicated.",quotes:[{text:"Our agent never told us about a required travel visa. We were denied boarding and lost our cruise.",author:"Rebecca J.",src:"Google"},{text:"They promised to send an invoice. Never did. Called three times; still nothing.",author:"Lydia",src:"Google"},{text:"Our final payment date was moved up by a month without notification. Had to scramble to pay.",author:"Kelly",src:"Google"}]}],platforms:["Google","Trustpilot","BBB","Consumer Affairs","Reddit"]}
+];
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function renderRadarChart(){
+  const cx=170,cy=110,R=80,n=radarData.length;
+  const datasets=[
+    {key:"CruCon",color:"#cf5736"},{key:"VTG",color:"#e8875e"},{key:"CruisesCom",color:"#3c4b55"},{key:"CruisesOnly",color:"#8a9baa"}
+  ];
+  const keyMap={VTG:"VTG",CruCon:"CruCon",CruisesCom:"CruisesCom",CruisesOnly:"CruisesOnly"};
+  function angle(i){return (Math.PI*2*i/n)-Math.PI/2}
+  function pt(i,v){const a=angle(i),r=R*v/60;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+
+  let svg=`<svg viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">`;
+  // grid
+  for(let ring=1;ring<=3;ring++){
+    const r=R*ring/3;
+    let pts=[];for(let i=0;i<n;i++){const a=angle(i);pts.push(`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`);}
+    svg+=`<polygon points="${pts.join(' ')}" fill="none" stroke="${C.light}" stroke-width="1"/>`;
+  }
+  // axes
+  for(let i=0;i<n;i++){const[x,y]=pt(i,60);svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${C.light}" stroke-width="1"/>`;}
+  // labels
+  for(let i=0;i<n;i++){
+    const a=angle(i),lr=R+18,x=cx+lr*Math.cos(a),y=cy+lr*Math.sin(a);
+    let anchor="middle";if(Math.cos(a)>0.3)anchor="start";else if(Math.cos(a)<-0.3)anchor="end";
+    svg+=`<text x="${x}" y="${y+3}" text-anchor="${anchor}" font-size="9" fill="${C.mid}" font-family="var(--font)">${radarData[i].axis}</text>`;
+  }
+  // data polygons
+  datasets.forEach(ds=>{
+    let pts=[];
+    for(let i=0;i<n;i++){const v=radarData[i][ds.key];const[x,y]=pt(i,v);pts.push(`${x},${y}`);}
+    svg+=`<polygon points="${pts.join(' ')}" fill="${ds.color}" fill-opacity="0.12" stroke="${ds.color}" stroke-width="2"/>`;
+  });
+  svg+=`</svg>`;
+  return svg;
+}
+
+function renderBarChart(){
+  const w=380,h=260,ml=125,mr=16,mt=4,mb=20,cw=w-ml-mr,ch=h-mt-mb;
+  let svg=`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">`;
+  const bh=16,gap=(ch-painData.length*bh)/(painData.length+1);
+  // x axis ticks
+  for(let v=0;v<=100;v+=25){
+    const x=ml+cw*v/100;
+    svg+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${mt+ch}" stroke="${C.light}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    svg+=`<text x="${x}" y="${h-2}" text-anchor="middle" font-size="9" fill="${C.mid}" font-family="var(--font)">${v}%</text>`;
+  }
+  painData.forEach((d,i)=>{
+    const y=mt+gap+(gap+bh)*i;
+    const bw=cw*d.pct/100;
+    svg+=`<text x="${ml-6}" y="${y+bh/2+4}" text-anchor="end" font-size="10" font-weight="600" fill="${C.primary}" font-family="var(--font)">${esc(d.pain)}</text>`;
+    svg+=`<rect x="${ml}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${i<4?C.accent:C.mid}" style="cursor:pointer" onclick="selectPain(${i})"/>`;
+    svg+=`<text x="${ml+bw+4}" y="${y+bh/2+3}" font-size="9" fill="${C.mid}" font-family="var(--font)">${d.pct}%</text>`;
+  });
+  svg+=`</svg>`;
+  return svg;
+}
+
+function sevClass(s){return 'sev-'+s.toLowerCase()}
+
+function renderQuotes(quotes){
+  return quotes.map(q=>`<div class="quote-block"><p class="quote-text">\u201c${esc(q.text)}\u201d</p><div class="quote-meta"><span style="color:${C.mid}">\u2014 ${esc(q.author)}</span><span style="color:${C.accent}">${esc(q.src)}</span></div></div>`).join('');
+}
+
+function compColor(name){const c=competitors.find(x=>x.name===name);return c?c.color:C.mid}
+
+// SLIDES
+function slide0(){
+  return `<div class="slide-center">
+    <div class="tag">Competitive Intelligence Report</div>
+    <h1 style="font-size:36px;max-width:620px">Negative Review Themes<br><span style="color:${C.accent}">&amp; Opportunities</span></h1>
+    <div class="divider"></div>
+    <p style="color:${C.mid};max-width:500px;font-size:15px">How 1-star reviews from CruCon, VacationsToGo, Cruises.com, and CruisesOnly reveal eight high-impact messaging opportunities across every stage of the funnel.</p>
+    <div class="tag tag-sm" style="color:${C.mid};margin-top:32px">March 2026 · Prepared for Senior Leadership</div>
+  </div>`;
+}
+
+function slide1(){
+  return `<div class="slide">
+    <div class="tag tag-sm" style="margin-bottom:6px">Executive Summary</div>
+    <h2 style="font-size:24px;margin-bottom:16px">They compete on price. They lose on everything after the sale.</h2>
+    <p style="margin-bottom:20px;max-width:620px">We analyzed 200+ 1-star reviews across Trustpilot, Consumer Affairs, BBB, Cruise Critic, Reddit, PissedConsumer, and Sitejabber \u2014 plus 200 Google reviews pulled directly from competitor listings. Every major competitor shares the same fatal pattern.</p>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-val">200+</div><div class="stat-label">1-Star Reviews Analyzed</div><div class="stat-sub">Across 7+ platforms</div></div>
+      <div class="stat-card"><div class="stat-val">78%</div><div class="stat-label">Cite Agent Ghosting</div><div class="stat-sub">Most common complaint</div></div>
+      <div class="stat-card"><div class="stat-val">8</div><div class="stat-label">Messaging Opportunities</div><div class="stat-sub">4 Tier 1, 4 Tier 2</div></div>
+      <div class="stat-card"><div class="stat-val">4</div><div class="stat-label">Channels Mapped</div><div class="stat-sub">Search, Social, Email, Mail</div></div>
+    </div>
+    <div class="card card-lg">
+      <h3 style="font-size:16px;margin-bottom:10px">The Core Insight</h3>
+      <p>Competitors use perks and discounts to win the booking \u2014 then largely disappear. Customers feel <strong>deceived</strong> (bait-and-switch pricing), <strong>abandoned</strong> (post-booking ghosting), and <strong>trapped</strong> (agency\u2013cruise line blame loop). The overarching consumer message across every platform: <em>\u201cthe money saved isn\u2019t worth the risk.\u201d</em> This creates a wide-open lane for any agency that can credibly promise responsive support, transparent pricing, and genuine advocacy.</p>
+    </div>
+  </div>`;
+}
+
+function slide2(){
+  let cards=competitors.map(c=>`<div class="comp-card" style="border-left-color:${c.color}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h3 style="font-size:15px">${esc(c.name)}</h3><div style="font-size:11px;color:${C.mid};margin-top:2px">Primary vulnerability: ${esc(c.key)}</div></div>
+      <div style="text-align:right"><div style="font-size:28px;font-weight:700;color:${c.tp<=3.0?C.accent:C.primary};line-height:1">${c.tp}</div><div class="tag tag-sm" style="color:${C.mid};margin:0;font-size:9px">Trustpilot</div></div>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:12px">
+      <div><span style="font-size:11px;color:${C.mid}">1-star %: </span><span style="font-size:12px;font-weight:700;color:${C.accent}">${c.tp1pct}%</span></div>
+      <div><span style="font-size:11px;color:${C.mid}">BBB: </span><span style="font-size:12px;font-weight:700">${esc(c.bbb)}</span></div>
+    </div>
+  </div>`).join('');
+
+  const legendItems=[{n:"CruCon",c:"#cf5736"},{n:"VacationsToGo",c:"#e8875e"},{n:"Cruises.com",c:"#3c4b55"},{n:"CruisesOnly",c:"#8a9baa"}];
+  const legend=legendItems.map(l=>`<div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:2px;background:${l.c}"></div><span style="font-size:10px;color:${C.mid}">${esc(l.n)}</span></div>`).join('');
+
+  return `<div class="slide">
+    <div class="tag tag-sm" style="margin-bottom:6px">Competitor Landscape</div>
+    <h2 style="font-size:22px;margin-bottom:18px">Reputation scores across platforms</h2>
+    <div class="grid-2" style="margin-bottom:20px">${cards}</div>
+    <div class="card">
+      <h3 style="font-size:13px;margin-bottom:10px">Performance by Service Dimension (out of 100)</h3>
+      <div style="height:240px">${renderRadarChart()}</div>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">${legend}</div>
+    </div>
+  </div>`;
+}
+
+function slide3(){
+  if(painSelected!==null){
+    const p=painDetail[painSelected];
+    let compCards=p.byCompetitor.map(comp=>`<div class="comp-card" style="border-left-color:${compColor(comp.name)}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="font-size:14px">${esc(comp.name)}</h3>
+        <span class="severity ${sevClass(comp.severity)}">${comp.severity}</span>
+      </div>
+      <p style="font-size:12px;line-height:1.6;color:${C.dark};margin-bottom:${comp.quotes&&comp.quotes.length?10:0}px">${esc(comp.detail)}</p>
+      ${comp.quotes?renderQuotes(comp.quotes):''}
+    </div>`).join('');
+
+    let platforms=p.platforms.map(pl=>`<span class="platform-tag">${esc(pl)}</span>`).join('');
+
+    return `<div class="slide">
+      <button class="back-btn" onclick="painSelected=null;render()"><span>\u2190</span><span class="tag tag-sm" style="color:${C.accent};margin:0">Back to All Pain Points</span></button>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+        <h2 style="font-size:22px">${esc(p.title)}</h2>
+        <span class="pill ${p.tier===1?'pill-active':'pill-inactive'}">${p.tier===1?'Tier 1':'Tier 2'}</span>
+        <span style="font-size:22px;font-weight:700;color:${C.accent}">${p.pct}%</span>
+        <span style="font-size:11px;color:${C.mid}">of 1-star reviews</span>
+      </div>
+      <p style="font-size:13px;margin-bottom:16px;max-width:700px;line-height:1.65">${esc(p.summary)}</p>
+      <div style="display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap">
+        <span class="tag tag-sm" style="color:${C.mid};margin:0;line-height:22px;margin-right:2px">Found on:</span>
+        ${platforms}
+      </div>
+      <h3 style="font-size:14px;margin-bottom:12px">Competitor Breakdown</h3>
+      <div class="grid-2" style="gap:12px">${compCards}</div>
+    </div>`;
+  }
+
+  let painItems=painData.slice(0,4).map((p,i)=>`<div class="pain-item" onclick="selectPain(${i})">
+    <div class="msg-num" style="background:${C.accent};color:${C.white}">${i+1}</div>
+    <span style="font-size:12px;font-weight:600">${esc(p.pain)}</span>
+    <span style="font-size:11px;color:${C.accent};margin-left:auto">\u2192</span>
+    <span style="font-size:11px;color:${C.mid}">${p.pct}%</span>
+  </div>`).join('');
+
+  return `<div class="slide">
+    <div class="tag tag-sm" style="margin-bottom:6px">Pain Point Analysis</div>
+    <h2 style="font-size:22px;margin-bottom:6px">What customers complain about most</h2>
+    <p style="color:${C.mid};margin-bottom:18px;font-size:13px">Percentage of 1-star reviews mentioning each theme across all competitors and platforms. <strong style="color:${C.accent}">Click any category</strong> to see detailed findings.</p>
+    <div class="grid-2" style="gap:18px">
+      <div class="card" style="padding:18px">
+        <h3 style="font-size:13px;margin-bottom:14px">Complaint Frequency</h3>
+        <div style="height:260px">${renderBarChart()}</div>
+      </div>
+      <div>
+        <div class="card" style="padding:18px;margin-bottom:14px">
+          <h3 style="font-size:13px;margin-bottom:10px">Top 4 = Tier 1 Messaging Opportunities</h3>
+          <p style="font-size:12px;margin-bottom:10px">The four highest-frequency complaints appear across <strong>all four competitors</strong> and <strong>all review sources</strong> \u2014 making them the safest, highest-impact messaging angles.</p>
+          ${painItems}
+        </div>
+        <div style="background:${C.accentLight};border-radius:10px;padding:16px;border:1px solid ${C.accentMid}">
+          <h3 style="font-size:12px;color:${C.accent};margin-bottom:6px">New Findings Beyond Google Reviews</h3>
+          <p style="font-size:11px;line-height:1.55">Cross-platform research uncovered 8 additional pain points not present in Google data: bait-and-switch at checkout, deceptive identity confusion, customer blacklisting, phantom discounts, loyalty manipulation, zero agent handoff, early payment deadlines, and visa/travel misinformation.</p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function slide4(){
+  const m=msgOps[msgSel], d=msgDetail[msgSel];
+  const icons={"Paid Search":"\uD83D\uDD0D","Social Hook":"\uD83D\uDCF1","Email Subject":"\u2709\uFE0F","Direct Mail":"\uD83D\uDCEC"};
+
+  let btns=msgOps.map((o,i)=>`<button class="msg-btn ${i===msgSel?'active':''}" onclick="msgSel=${i};render()" style="min-width:0">
+    <div class="msg-num" style="background:${i===msgSel?C.accent:C.light};color:${i===msgSel?C.white:C.mid}">${i+1}</div>
+    <span style="font-size:10px;font-weight:${i===msgSel?700:500};color:${i===msgSel?C.primary:C.mid};line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.title)}</span>
+  </button>`).join('');
+
+  let channels=m.channels.map(c=>`<span class="pill pill-inactive">${esc(c)}</span>`).join('');
+  let copies=d.copy.map(c=>`<div class="copy-card">
+    <div style="font-size:14px;flex-shrink:0;margin-top:1px">${icons[c.channel]||'\uD83D\uDCDD'}</div>
+    <div>
+      <div class="tag tag-sm" style="color:${C.accent};margin:0 0 3px 0;font-size:9px">${esc(c.channel)}</div>
+      <div style="font-size:12px;font-style:italic;line-height:1.45;color:${C.dark}">\u201c${esc(c.text)}\u201d</div>
+    </div>
+  </div>`).join('');
+
+  return `<div class="slide">
+    <div class="tag tag-sm" style="margin-bottom:6px">Messaging Opportunities</div>
+    <h2 style="font-size:22px;margin-bottom:12px">8 angles, ranked by evidence strength</h2>
+    <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">${btns}</div>
+    <div class="card" style="padding:22px;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,0.07)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="pill ${m.tier===1?'pill-active':'pill-inactive'}">${m.tier===1?'Tier 1':'Tier 2'}</span>
+            ${channels}
+          </div>
+          <h3 style="font-size:20px;margin-top:8px">\u201c${esc(m.title)}\u201d</h3>
+          <div style="font-size:12px;color:${C.accent};font-weight:600;margin-top:2px">${esc(m.weakness)}</div>
+        </div>
+        <div style="text-align:center;background:${C.accentLight};border-radius:10px;padding:10px 16px;flex-shrink:0;margin-left:16px">
+          <div style="font-size:32px;font-weight:700;color:${C.accent};line-height:1">${m.impact}</div>
+          <div class="tag tag-sm" style="color:${C.accent};margin:2px 0 0;font-size:8px">Impact Score</div>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:16px">
+        <div>
+          <div class="tag tag-sm" style="color:${C.mid};margin-bottom:6px;font-size:9px">What the reviews tell us</div>
+          <p style="font-size:12px;margin-bottom:14px;line-height:1.6">${esc(d.insight)}</p>
+          <div class="tag tag-sm" style="color:${C.mid};margin-bottom:6px;font-size:9px">Strategic approach</div>
+          <p style="font-size:12px;line-height:1.6;padding:12px;background:${C.accentLight};border-radius:8px;border-left:3px solid ${C.accent}">${esc(d.strategy)}</p>
+        </div>
+        <div>
+          <div class="tag tag-sm" style="color:${C.mid};margin-bottom:6px;font-size:9px">Sample copy by channel</div>
+          ${copies}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function slide5(){
+  let funnelRows=funnelStages.map((s,i)=>`<div class="funnel-row">
+    <div class="funnel-bar" style="width:${s.width*0.55}%;min-width:80px;background:linear-gradient(90deg,${C.accent},${i<2?'#e8875e':'#f0a58a'})">
+      <div class="tag tag-sm" style="color:rgba(255,255,255,0.85);margin:0;font-size:10px">${esc(s.stage)}</div>
+    </div>
+    <div style="flex:1;font-size:12px;color:${C.mid}">${esc(s.desc)}</div>
+  </div>`).join('');
+
+  const chData=[
+    {ch:"Paid Search",role:"Capture active demand",tactics:"Competitor brand + review queries, price transparency ads, perk guarantee copy, flexible booking callouts",icon:"\uD83D\uDD0D"},
+    {ch:"Social Media",role:"Build trust narrative",tactics:"Split-screen comparison content, \u2018Discount Math\u2019 series, agent profiles, crisis resolution case studies, UGC campaigns",icon:"\uD83D\uDCF1"},
+    {ch:"Email",role:"Nurture & retain",tactics:"Consumer education drips, written perk previews, agent-signed lifecycle comms, post-cruise verification emails",icon:"\u2709\uFE0F"},
+    {ch:"Direct Mail",role:"Premium differentiator",tactics:"Agent-branded postcards, printed perk confirmations, Price Guarantee certificates, anniversary mailers",icon:"\uD83D\uDCEC"}
+  ];
+  let chCards=chData.map(c=>`<div class="card" style="padding:16px">
+    <div style="font-size:22px;margin-bottom:6px">${c.icon}</div>
+    <h3 style="font-size:13px;margin-bottom:2px">${esc(c.ch)}</h3>
+    <div style="font-size:11px;color:${C.accent};font-weight:600;margin-bottom:8px">${esc(c.role)}</div>
+    <p style="font-size:11px;color:${C.mid};line-height:1.5">${esc(c.tactics)}</p>
+  </div>`).join('');
+
+  return `<div class="slide">
+    <div class="tag tag-sm" style="margin-bottom:6px">Funnel Strategy</div>
+    <h2 style="font-size:22px;margin-bottom:6px">Full-funnel execution framework</h2>
+    <p style="color:${C.mid};margin-bottom:18px;font-size:13px">Every messaging opportunity maps across all four funnel stages and four channels. Here\u2019s how the system works together.</p>
+    <div style="margin-bottom:20px">${funnelRows}</div>
+    <div class="grid-4">${chCards}</div>
+  </div>`;
+}
+
+function slide6(){
+  let bars=msgOps.map((o,i)=>`<div class="impact-bar-wrap">
+    <div class="impact-bar-head">
+      <span style="font-size:12px;font-weight:600">${i+1}. ${esc(o.title)}</span>
+      <span style="font-size:11px;color:${C.mid}">${o.impact}%</span>
+    </div>
+    <div class="impact-bar-track"><div class="impact-bar-fill" style="width:${o.impact}%"></div></div>
+  </div>`).join('');
+
+  return `<div class="slide">
+    <div class="tag tag-sm" style="margin-bottom:6px">Impact Prioritization</div>
+    <h2 style="font-size:22px;margin-bottom:6px">Where to start \u2014 ranked by impact score</h2>
+    <p style="color:${C.mid};margin-bottom:18px;font-size:13px">Impact scores reflect cross-platform evidence strength, emotional intensity of consumer language, and competitive whitespace.</p>
+    <div class="grid-2" style="gap:16px">
+      <div class="card" style="padding:18px">
+        <h3 style="font-size:13px;margin-bottom:14px">Impact Scores</h3>
+        ${bars}
+      </div>
+      <div>
+        <div class="card" style="padding:18px;margin-bottom:14px">
+          <h3 style="font-size:13px;color:${C.accent};margin-bottom:10px">Phase 1 \u2014 Immediate (0\u201330 Days)</h3>
+          <p style="font-size:12px">Launch paid search campaigns on competitor brand + \u201creviews\u201d and \u201ccustomer service\u201d queries. Deploy \u201cWe Don\u2019t Disappear\u201d social content. Begin \u201cVerified Deals\u201d email series. Create written perk confirmation template for all bookings.</p>
+        </div>
+        <div class="card" style="padding:18px;margin-bottom:14px">
+          <h3 style="font-size:13px;margin-bottom:10px">Phase 2 \u2014 Build (30\u201390 Days)</h3>
+          <p style="font-size:12px">Launch agent-branded direct mail for high-value leads. Build automated lifecycle email sequence. Create testimonial video library. Deploy price transparency landing pages. Begin \u201cMeet Your Agent\u201d social series.</p>
+        </div>
+        <div class="card" style="padding:18px">
+          <h3 style="font-size:13px;margin-bottom:10px">Phase 3 \u2014 Scale (90+ Days)</h3>
+          <p style="font-size:12px">Full cross-channel integration. UGC and referral campaigns. Anniversary direct mail program. Ongoing competitive review monitoring to refresh messaging angles. Expand to additional competitor sets.</p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function slide7(){
+  const items=["Named agents on every booking","Written perk confirmations","All-in transparent pricing","Proactive lifecycle communications"];
+  let checks=items.map(t=>`<div class="check-item"><span style="color:${C.accent}">\u2713</span> ${esc(t)}</div>`).join('');
+
+  return `<div class="slide-center">
+    <div class="tag">The Opportunity</div>
+    <h1 style="font-size:30px;max-width:580px">They compete on price.<br>We compete on <span style="color:${C.accent}">everything that happens after.</span></h1>
+    <div class="divider"></div>
+    <p style="color:${C.mid};max-width:480px;font-size:14px;margin-bottom:28px">Consumers are telling us \u2014 across every platform and every competitor \u2014 exactly what they want and can\u2019t find. Responsive agents. Honest pricing. Perks that actually show up. An agency that works with the cruise line, not against them.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:32px">${checks}</div>
+    <div class="tag tag-sm" style="color:${C.mid}">Recommended next step: Approve Phase 1 execution plan and creative brief development</div>
+  </div>`;
+}
+
+const slideFns=[slide0,slide1,slide2,slide3,slide4,slide5,slide6,slide7];
+
+function selectPain(i){painSelected=i;render()}
+
+function render(){
+  // nav tabs
+  const tabs=document.getElementById('navTabs');
+  tabs.innerHTML=slideLabels.map((l,i)=>`<button class="tab ${i===cur?'active':''}" onclick="goTo(${i})">${l}</button>`).join('');
+  document.getElementById('navCounter').textContent=`${cur+1} / ${slideFns.length}`;
+  // dots
+  const dots=document.getElementById('dotsWrap');
+  dots.innerHTML=slideFns.map((_,i)=>`<div class="dot ${i===cur?'active':''}" onclick="goTo(${i})"></div>`).join('');
+  // buttons
+  document.getElementById('prevBtn').disabled=cur===0;
+  document.getElementById('nextBtn').disabled=cur===slideFns.length-1;
+  // content
+  document.getElementById('slideContent').innerHTML=slideFns[cur]();
+}
+
+function goTo(i){
+  if(i===cur)return;
+  const frame=document.getElementById('slideFrame');
+  frame.classList.add('animating');
+  setTimeout(()=>{cur=i;painSelected=null;frame.classList.remove('animating');render()},150);
+}
+
+function goSlide(dir){
+  const next=dir==='next'?Math.min(cur+1,slideFns.length-1):Math.max(cur-1,0);
+  if(next!==cur)goTo(next);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();goSlide('next')}
+  if(e.key==='ArrowLeft'){e.preventDefault();goSlide('prev')}
+});
+
+render();
+</script>
+</body>
+</html>
